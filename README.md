@@ -159,7 +159,7 @@ python -m agenda_contatos.main
 - Criou a função `editar_contato()`, que permite alterar nome, telefone, e-mail, endereço e os campos opcionais, mantendo as validações.
 - Criou a função `excluir_contato()`, com confirmação do usuário antes de remover o contato da lista.
 
-### Integrante 4 — Evelyn Orico
+### Integrante 4 — Evellyn Orico
 
 **Responsabilidade: Arquivos e integração**
 
