@@ -92,8 +92,6 @@ Sistema em Python, executado no terminal, que permite cadastrar, buscar, listar,
 
 ## Integrantes do grupo e divisão de tarefas
 
-> **Preencham os nomes de cada integrante.**
-
 ### Integrante 1 — Sara Laís
 **Responsabilidade: Cadastro de contatos**
 - Criou a função `cadastrar_contato()`, que solicita nome, telefone, e-mail, endereço, apelido, data de nascimento e observações com `input()`
