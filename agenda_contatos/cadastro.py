@@ -1,3 +1,4 @@
+
 """
 PARTE 1 - CADASTRO DE CONTATOS
 
@@ -5,16 +6,18 @@ Contém a função cadastrar_contato() e as funções de apoio que ela usa:
 validações (telefone, e-mail, data), verificação de contato duplicado
 e leitura dos campos.
 
-Obs.: a função salvar_contatos() é da parte de persistência em arquivo
-(outro integrante). Aqui ela só é chamada.
+Obs.: a função salvar_contatos() é da parte de persistência em arquivo.
+Aqui ela só é chamada.
 """
 
 from datetime import datetime
+from .arquivos import salvar_contatos
 
 
 # ---------------------------------------------------------------
 # VALIDAÇÕES
 # ---------------------------------------------------------------
+
 def apenas_digitos(texto):
     """Devolve só os números de um texto.
     Ex.: '(81) 99999-1234' -> '81999991234'"""
@@ -31,6 +34,7 @@ def telefone_valido(telefone):
     for caractere in telefone:
         if not caractere.isdigit() and caractere not in "()- ":
             return False
+
     return len(apenas_digitos(telefone)) in (10, 11)
 
 
@@ -40,13 +44,20 @@ def email_valido(email):
         return False
 
     usuario, dominio = email.split("@")
+
     if usuario == "":
         return False
-    if "." not in dominio or dominio.startswith(".") or dominio.endswith("."):
+
+    if "." not in dominio:
         return False
+
+    if dominio.startswith(".") or dominio.endswith("."):
+        return False
+
     if ".." in dominio:
         return False
-    return len(dominio.split(".")[-1]) >= 2   # extensão com 2+ letras
+
+    return len(dominio.split(".")[-1]) >= 2
 
 
 def data_valida(texto):
@@ -55,92 +66,125 @@ def data_valida(texto):
         data = datetime.strptime(texto, "%d/%m/%Y")
     except ValueError:
         return False
-    return 1900 <= data.year and data <= datetime.now()
+
+    return 1900 <= data.year and data.date() <= datetime.now().date()
 
 
 def buscar_duplicado(contatos, nome=None, telefone=None, ignorar=None):
     """Procura um contato já cadastrado com o mesmo nome OU o mesmo telefone.
     - ignorar: índice de um contato a desconsiderar (usado na edição).
     Devolve o contato encontrado, ou None se não existir."""
+
     for i, contato in enumerate(contatos):
         if i == ignorar:
             continue
-        if nome is not None and contato["nome"].lower() == nome.lower():
+
+        mesmo_nome = (
+            nome is not None
+            and contato["nome"].strip().lower() == nome.strip().lower()
+        )
+
+        mesmo_telefone = (
+            telefone is not None
+            and apenas_digitos(contato["telefone"]) == apenas_digitos(telefone)
+        )
+
+        if mesmo_nome or mesmo_telefone:
             return contato
-        if telefone is not None and \
-                apenas_digitos(contato["telefone"]) == apenas_digitos(telefone):
-            return contato
+
     return None
 
 
 # ---------------------------------------------------------------
 # LEITURA DOS CAMPOS (input)
 # ---------------------------------------------------------------
+
 def ler_texto(mensagem, obrigatorio=True, atual=None):
     """Pede um texto ao usuário.
     - obrigatorio: se True, repete até digitar algo.
     - atual: valor atual (usado na edição; Enter mantém o valor).
       Em campos opcionais, digitar '-' apaga o valor."""
+
     while True:
         if atual is not None:
             texto = input(f"{mensagem} [{atual}]: ").strip()
+
             if texto == "":
-                return atual              # Enter = manter o valor atual
+                return atual  # Enter = manter o valor atual
+
             if texto == "-" and not obrigatorio:
-                return ""                 # '-' = apagar campo opcional
+                return ""  # '-' = apagar campo opcional
         else:
             texto = input(f"{mensagem}: ").strip()
 
         if texto != "" or not obrigatorio:
             return texto
+
         print("  Campo obrigatório. Tente novamente.")
 
 
 def ler_telefone(atual=None):
     """Lê o telefone repetindo até ser válido."""
+
     while True:
         telefone = ler_texto("Telefone com DDD", atual=atual)
+
         if telefone_valido(telefone):
             return telefone
+
         print("  Telefone inválido. Use 10 ou 11 dígitos, ex.: (81) 99999-1234")
 
 
 def ler_email(atual=None):
     """Lê o e-mail (opcional) repetindo até ser válido ou vazio."""
+
     while True:
         email = ler_texto("E-mail (opcional)", obrigatorio=False, atual=atual)
+
         if email == "" or email_valido(email):
             return email
+
         print("  E-mail inválido. Exemplo: nome@dominio.com")
 
 
 def ler_data(atual=None):
     """Lê a data de nascimento (opcional) repetindo até ser válida ou vazia."""
+
     while True:
-        data = ler_texto("Data de nascimento DD/MM/AAAA (opcional)",
-                         obrigatorio=False, atual=atual)
+        data = ler_texto(
+            "Data de nascimento DD/MM/AAAA (opcional)",
+            obrigatorio=False,
+            atual=atual
+        )
+
         if data == "" or data_valida(data):
             return data
+
         print("  Data inválida. Use o formato DD/MM/AAAA, ex.: 25/12/2000")
 
 
 # ---------------------------------------------------------------
 # FUNÇÃO PRINCIPAL DESTA PARTE
 # ---------------------------------------------------------------
+
 def cadastrar_contato(contatos):
     """Cadastra um novo contato e o adiciona à lista principal."""
+
     print("\n=== NOVO CONTATO ===")
     print("(Campos marcados como 'opcional' podem ficar em branco: aperte Enter)\n")
 
     # 1. Nome (obrigatório) - já confere se o contato existe
     nome = ler_texto("Nome")
+
     if buscar_duplicado(contatos, nome=nome) is not None:
         print("Já existe um contato com esse nome. Cadastro cancelado.")
         return
 
     # 2. Telefone (obrigatório) - valida o formato e confere se já existe
     telefone = ler_telefone()
+
     existente = buscar_duplicado(contatos, telefone=telefone)
+
     if existente is not None:
         print(f"Esse telefone já está cadastrado para: {existente['nome']}.")
         print("Cadastro cancelado.")
@@ -166,26 +210,6 @@ def cadastrar_contato(contatos):
 
     # 5. Adicionar à lista principal e salvar no arquivo
     contatos.append(contato)
-    salvar_contatos(contatos)       # função da parte de persistência
+    salvar_contatos(contatos)  # função da parte de persistência
+
     print("Contato cadastrado com sucesso!")
-
-
-# ---------------------------------------------------------------
-# TESTE SOZINHO (só roda se você executar ESTE arquivo diretamente)
-# Ao juntar com o grupo, não é necessário copiar esta parte.
-# ---------------------------------------------------------------
-if __name__ == "__main__":
-    # Versão provisória, só para testar sem o arquivo CSV.
-    # No projeto final, a função verdadeira vem da parte de persistência.
-    def salvar_contatos(contatos):
-        pass
-
-    contatos = []
-    cadastrar_contato(contatos)
-    cadastrar_contato(contatos)
-    cadastrar_contato(contatos)
-    cadastrar_contato(contatos)
-
-    print("\nLista final:")
-    for c in contatos:
-        print(c)
