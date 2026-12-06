@@ -128,7 +128,7 @@ python -m agenda_contatos.main
 | **Sara Laís** | `cadastro.py` — Cadastro de contatos e validação dos dados |
 | **Matheus Ruan** | `busca.py` — Busca e listagem de contatos |
 | **Arthur Victor** | `gerenciamento.py` — Edição e exclusão de contatos |
-| **Evelyn Orico** | `arquivos.py` e `main.py` — Armazenamento dos dados, menu principal e integração do programa |
+| **Evellyn Orico** | `arquivos.py` e `main.py` — Armazenamento dos dados, menu principal e integração do programa |
 
 ### Integrante 1 — Sara Laís
 
